@@ -1,0 +1,58 @@
+config_version=5
+
+[application]
+
+config/name="Pabrik Ceria Abadi: Sub-Level 77"
+config/version="1.0.0"
+run/main_scene="res://scenes/World3D.tscn"
+config/features=PackedStringArray("4.4", "GL Compatibility")
+config/icon="res://assets/icon_512.png"
+config/quit_on_go_back=false
+boot_splash/bg_color=Color(0.02, 0.025, 0.02, 1)
+boot_splash/show_image=false
+
+[autoload]
+
+Game="*res://scripts/Game.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
+
+[layer_names]
+
+3d_physics/layer_1="dunia"
+3d_physics/layer_2="interaksi"
+3d_physics/layer_3="monster"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/positional_shadow/atlas_size=2048
+lights_and_shadows/positional_shadow/atlas_size.mobile=1024
+environment/defaults/default_clear_color=Color(0.01, 0.012, 0.01, 1)
+
+[shader_globals]
+
+uv_pos={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+uv_dir={
+"type": "vec3",
+"value": Vector3(0, 0, -1)
+}
+uv_power={
+"type": "float",
+"value": 0.0
+}

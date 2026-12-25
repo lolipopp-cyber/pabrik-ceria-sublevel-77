@@ -1,0 +1,10 @@
+.godot/
+.claude/
+.import/
+build/
+*.keystore
+*.jks
+*.idsig
+export_credentials.cfg
+__pycache__/
+PROMPT_MASTER_CLAUDE.txt
