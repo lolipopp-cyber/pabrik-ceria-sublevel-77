@@ -29,4 +29,6 @@ godot --headless --import --path .
 bash tests/run.sh
 ```
 
+Setelah export Windows, pasang ikonnya dengan `python3 tools/patch_exe_icon.py build/PabrikCeria77.exe` (butuh `pefile`).
+
 Semua maskot dirakit saat dimainkan oleh `scripts/MascotFactory.gd` dari `data/monsters_4000.json`.
