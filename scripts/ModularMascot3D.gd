@@ -13,6 +13,7 @@ var stun := 0.0
 var uv_hit := false
 var watched := false
 var sees := false
+var lunging := false  # sedang jumpscare
 
 var _t := 0.0
 var _anim := 0.0
@@ -83,6 +84,11 @@ func _process(dt: float) -> void:
 	_t += dt
 	if world == null:
 		_animate(dt, 0.0, false)
+		return
+	if lunging:
+		_animate(dt, 0.0, false)
+		parts.jaw.rotation.x = -0.75 - 0.12 * sin(_t * 38.0)
+		parts.head.rotation = Vector3(0.08, 0.05 * sin(_t * 31.0), 0.16 + 0.07 * sin(_t * 23.0))
 		return
 	_sense -= dt
 	if _sense <= 0.0:
@@ -261,11 +267,14 @@ func _animate(dt: float, spd: float, shocked: bool) -> void:
 	var sw := sin(_anim) * minf(spd * 0.3, 0.75)
 	for s in [-1, 1]:
 		parts["leg%d" % s].rotation.x = sw * s
-		parts["arm%d" % s].rotation = Vector3(-sw * s * 0.8 + (0.0 if spd < 2.6 else 1.1), 0, s * (0.12 + 0.04 * sin(_t * 1.7)))
-	parts.body.position.y = 0.3 + absf(sin(_anim)) * 0.018 + sin(_t * 1.4) * 0.004
+		parts["arm%d" % s].rotation = Vector3(-sw * s * 0.8 + (0.0 if spd < 2.6 else 1.1), 0, s * (0.05 + 0.04 * sin(_t * 1.7)))
+	parts.body.position.y = parts.base_y + absf(sin(_anim)) * 0.018 + sin(_t * 1.4) * 0.004
 	var hd: Node3D = parts.head
 	hd.rotation = Vector3(0, sin(_t * 0.5) * 0.12, sin(_t * 0.7) * 0.1)
 	if fmod(_t, 5.3) < 0.18 or shocked:  # kedutan mekanis
 		hd.rotation += Vector3(randf_range(-0.2, 0.2), randf_range(-0.2, 0.2), randf_range(-0.35, 0.35))
-	parts.jaw.position.y = -0.012 - 0.014 * absf(sin(_t * (2.0 + spd * 2.0)))
+	var gape := 0.16 + 0.1 * absf(sin(_t * (1.1 + spd * 1.6)))
+	if state in ["chase", "rush", "windup"]:
+		gape += 0.22
+	parts.jaw.rotation.x = -gape
 	parts.mat.set_shader_parameter("hurt", randf() if shocked else 0.0)

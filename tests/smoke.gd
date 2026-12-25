@@ -63,10 +63,10 @@ func build_all(fac) -> void:
 		var r: Dictionary = fac.build(m)
 		if int(m.id) % 40 == 0:
 			var vs := 0
-			for k in ["body", "head", "jaw", "arm1", "arm-1", "leg1", "leg-1"]:
-				if r[k].mesh: vs += r[k].mesh.surface_get_array_len(0)
+			for q in r.root.find_children("*", "MeshInstance3D", true, false):
+				vs += q.mesh.surface_get_array_len(0)
 			maxv = maxi(maxv, vs)
-		check(r.head.mesh != null and r.body.mesh != null, "mesh kosong %s" % m.nama)
+		check(r.root.find_children("*", "MeshInstance3D", true, false).all(func(q): return q.mesh != null), "mesh kosong %s" % m.nama)
 		r.root.free()
 	print("4096 dirakit: %.2f ms/monster, vertex maks %d" % [(Time.get_ticks_usec() - t0) / 4096000.0, maxv])
 

@@ -28,21 +28,10 @@ def smooth(a, b, x):
 
 
 def icons():
-    im = Image.open(RAW / "icon_raw.png").convert("RGB")
-    w, h = im.size
-    top = int(h * 0.06)
-    sq = im.crop((0, top, w, top + w))
-    for s in (1024, 512, 192):
-        sq.resize((s, s), Image.LANCZOS).save(OUT / f"icon_{s}.png")
-    # Ikon adaptif Android: wajah harus muat di zona aman 66%.
-    fg = Image.new("RGBA", (432, 432), (0, 0, 0, 0))
-    inner = sq.resize((330, 330), Image.LANCZOS).convert("RGBA")
-    mask = Image.new("L", (330, 330), 0)
-    ImageDraw.Draw(mask).ellipse((8, 8, 322, 322), fill=255)
-    inner.putalpha(mask.filter(ImageFilter.GaussianBlur(6)))
-    fg.paste(inner, (51, 51), inner)
-    fg.save(OUT / "icon_fg.png")
-    Image.new("RGB", (432, 432), (18, 22, 20)).save(OUT / "icon_bg.png")
+    """Ikon dirender dari model game (tools/render_icon.gd), bukan dari gambar jadi."""
+    im = Image.open(OUT / "icon_1024.png").convert("RGB")
+    for n in (512, 192):
+        im.resize((n, n), Image.LANCZOS).save(OUT / f"icon_{n}.png")
 
 
 def rust():

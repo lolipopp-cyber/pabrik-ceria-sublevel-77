@@ -45,10 +45,14 @@ ACCS = ["polos", "helm", "topi_pesta", "peci", "dasi", "syal", "kunci_putar", "b
         "tanduk", "antena", "ransel", "celemek", "rantai", "payung"]
 AIS = ["Stalker", "Freeze-on-UV", "Mimic", "Prankster", "Charger", "Ceiling-Lurker"]
 W = {"seram": [5, 5, 3, 0, 4, 4], "lucu": [1, 2, 3, 8, 2, 1], "unik": [3, 3, 5, 2, 2, 3]}
+# Palet mainan pudar pilihan tangan: utama, kedua, aksen. Maks. tiga warna per maskot.
 PAL = {
-    "seram": ["8c6a1f", "5a2320", "3d4238", "59616b", "6e5a45", "2f3b3a", "7a3b1e", "a89f8a"],
-    "lucu": ["d9a21b", "c9523a", "3f8f86", "d37f9a", "7da33c", "e0c27a", "4f78b0", "d9742b"],
-    "unik": ["6b4f8a", "2f7f6a", "b58a3a", "8a9a9e", "4a5f3a", "a0506a", "386a8f", "c2b49a"],
+    "seram": [("5b4a3e", "b9a68a", "7d2a26"), ("3c4a4c", "a59a80", "8c3b2a"), ("6d2f2c", "c7b08a", "2f3536"), ("8a8068", "4b3a35", "6b2328"),
+              ("2e3138", "8e8574", "a34a2c"), ("565c45", "b7a57e", "3a2a2c"), ("77543a", "cdb892", "35434a"), ("4a3448", "a99a86", "8f7a35")],
+    "lucu": [("c8962e", "e2d2a4", "37596b"), ("b65a3c", "e4cfa0", "3f6e66"), ("5f8f86", "e3d6b0", "c0573a"), ("c98a93", "efe0c4", "6a3b4c"),
+             ("8a9a4c", "e8d9a6", "a8472f"), ("5a7ea0", "e6d8b4", "c98f2e"), ("d0a04a", "7a3f34", "4a6f6a"), ("a8624a", "d9b26a", "2f4858")],
+    "unik": [("6a5a86", "d2c096", "b4862e"), ("3f7a72", "d8b46a", "7a2f3c"), ("a8853f", "4c5a66", "9c3f34"), ("7f8d8c", "c4553c", "2f3a44"),
+             ("5c6b3e", "d6a08a", "4b3550"), ("94505e", "c9c2a0", "2f5a5e"), ("44617c", "cf9a4c", "8d3a3a"), ("b7a98c", "5a7a6a", "93402e")],
 }
 EYES = {"seram": ["ffe9a0", "ff3b1f", "f4f4e0", "ff8a1f"], "lucu": ["fff4c0", "9dffb0", "ffd34a"],
         "unik": ["7dfff0", "c58aff", "b8ff4a", "ffffff"]}
@@ -96,9 +100,9 @@ def main():
         top = 2.4 + 4.1 * depth / 78
         size = min(6.5, 0.6 + (top - 0.6) * R.random() ** 1.5)
         ai = R.choices(AIS, W[tipe])[0]
-        pal = R.sample(PAL[tipe], 2)
+        pal = list(R.choice(PAL[tipe]))
         if i == 0:
-            size, ai, pal = 1.9, "Stalker", ["b8841c", "cdbb94"]
+            size, ai, pal = 1.9, "Stalker", ["6b4630", "d8bf94", "3d5a70"]
         lore = f"{R.choice(ASAL).format(l=R.randint(2, 12), y=R.randint(1971, 1987))}. {R.choice(SIFAT[tipe])} {KIAT[ai]}"
         out.append({"id": i + 1, "nama": f"{nama} {jul}", "tipe": tipe, "lantai": fl, "ai": ai, "head": c[0], "body": c[1],
                     "limbs": c[2], "accessory": c[3], "ukuran": round(size, 2), "warna": pal, "mata": R.choice(EYES[tipe]),

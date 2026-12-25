@@ -103,7 +103,7 @@ func _process(dt: float) -> void:
 	_toast.modulate.a = clampf(_toast_t * 2.0, 0, 1)
 	var open := _panel.get_child_count() > 0
 	pad.visible = world.playing and not open
-	_gauge.visible = pad.visible
+	_gauge.visible = pad.visible and not world.scaring()
 	_gauge.queue_redraw()
 	if _model and is_instance_valid(_model):
 		_model.rotation.y += dt * 0.6

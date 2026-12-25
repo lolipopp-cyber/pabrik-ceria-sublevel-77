@@ -30,42 +30,19 @@ var _torch: Node3D
 
 
 func _ready() -> void:
-	var glove := Color(0.72, 0.5, 0.1)
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/grime.gdshader")
-	mat.set_shader_parameter("noise_tex", preload("res://assets/textures/grime_noise.png"))
-	mat.set_shader_parameter("rust", 0.35)
-	mat.set_shader_parameter("crack", 0.0)
-	var t := MascotFactory.Bin.new()  # senter, tangan kiri
-	t.bar(Vector3(0, 0, 0.12), Vector3(0, 0, -0.14), 0.055, MascotFactory.DARK)
-	t.bar(Vector3(0, 0, -0.12), Vector3(0, 0, -0.2), 0.085, MascotFactory.DARK)
-	t.add("cyl", Vector3(0, 0, -0.202), Vector3(0.07, 0.004, 0.07), Color(0.5, 0.25, 1.0), Vector3(PI / 2, 0, 0), true)
-	_fingers(t, glove, -1)
-	_torch = t.node(mat, "Senter")
+	# sarung tangan dan lengan baju montir; warnanya sengaja sama dengan maskot (lihat lantai 55)
+	var mat := MascotFactory.toy_material(Color("3d5a70"), Color("d8bf94"), Color("b5622c"), Color("8a5cff"), 0.5, 55)
+	_torch = MascotFactory.piece("vm_senter", mat)
 	_torch.position = Vector3(-0.27, -0.23, -0.42)
 	_torch.rotation = Vector3(0.05, -0.12, 0)
 	cam.add_child(_torch)
 	_torch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var g := MascotFactory.Bin.new()  # grab-tool, tangan kanan
-	g.add("box", Vector3(0, 0, 0), Vector3(0.075, 0.09, 0.26), Color(0.6, 0.42, 0.08))
-	g.bar(Vector3(0, 0.01, -0.1), Vector3(0, 0.01, -0.24), 0.05, MascotFactory.STEEL)
-	g.add("cyl", Vector3(0.055, 0.01, 0.02), Vector3(0.11, 0.045, 0.11), Color(0.35, 0.12, 0.05), Vector3(0, 0, PI / 2))
-	for i in 3:
-		g.add("tor", Vector3(0, 0.01, -0.13 - i * 0.03), Vector3(0.075, 0.06, 0.075), Color(0.45, 0.22, 0.08), Vector3(PI / 2, 0, 0))
-	_fingers(g, glove, 1)
-	_tool = g.node(mat, "GrabTool")
+	_tool = MascotFactory.piece("vm_grabtool", mat)
 	_tool.position = Vector3(0.27, -0.23, -0.42)
 	_tool.rotation = Vector3(0.05, 0.08, 0)
 	cam.add_child(_tool)
 	_tool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var c := MascotFactory.Bin.new()  # capit
-	c.add("sph", Vector3.ZERO, Vector3.ONE * 0.06, MascotFactory.STEEL)
-	for i in 3:
-		var a := i * TAU / 3
-		var q := Vector3(cos(a), sin(a), 0) * 0.055
-		c.bar(q * 0.3, q + Vector3(0, 0, -0.05), 0.016, glove)
-		c.bar(q + Vector3(0, 0, -0.05), q * 0.4 + Vector3(0, 0, -0.1), 0.014, glove)
-	_claw = c.node(mat, "Capit")
+	_claw = MascotFactory.piece("vm_capit", mat)
 	_claw.top_level = true
 	add_child(_claw)
 	_claw.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -73,13 +50,6 @@ func _ready() -> void:
 	_wire.radius = 0.01
 	_wire.top_level = true
 	add_child(_wire)
-
-
-func _fingers(b: MascotFactory.Bin, col: Color, s: int) -> void:
-	b.add("sph", Vector3(s * 0.02, -0.045, 0.07), Vector3(0.1, 0.085, 0.13), col)
-	for i in 4:
-		b.add("sph", Vector3(-s * 0.03, -0.035, 0.105 - i * 0.027), Vector3(0.05, 0.05, 0.026), col)
-	b.bar(Vector3(s * 0.03, -0.06, 0.12), Vector3(s * 0.12, -0.17, 0.42), 0.085, col.darkened(0.45))
 
 
 func eye() -> Vector3:
@@ -197,7 +167,7 @@ func _process(dt: float) -> void:
 	shock_cd = maxf(0.0, shock_cd - dt)
 	uv.visible = uv_on
 	uv.light_energy = 9.0 * (1.0 if battery > 18.0 or randf() > 0.25 else 0.25)
-	lamp.light_energy = 1.8 if uv_on else 4.2
+	lamp.light_energy = 0.75 if world.scaring() else (1.8 if uv_on else 4.2)
 	RenderingServer.global_shader_parameter_set("uv_pos", uv.global_position)
 	RenderingServer.global_shader_parameter_set("uv_dir", aim())
 	RenderingServer.global_shader_parameter_set("uv_power", 1.0 if uv_on else 0.0)

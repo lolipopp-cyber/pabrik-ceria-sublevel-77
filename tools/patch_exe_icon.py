@@ -10,9 +10,9 @@ from pathlib import Path
 import pefile
 from PIL import Image, ImageDraw, ImageFilter
 
-RAW = Image.open(Path(__file__).resolve().parent.parent / "assets/raw/icon_raw.png").convert("RGB")
-FACE = RAW.crop((160, 95, 645, 580))   # ukuran kecil: wajah saja
-BUST = RAW.crop((0, 69, 864, 933))
+A = Path(__file__).resolve().parent.parent / "assets"
+FACE = Image.open(A / "icon_small.png").convert("RGB")   # ukuran kecil: wajah saja
+BUST = Image.open(A / "icon_1024.png").convert("RGB")
 
 
 def rounded(im, size):

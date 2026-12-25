@@ -340,13 +340,19 @@ func _prop(c: Vector2i, pr: MascotFactory.Bin, body: StaticBody3D) -> void:
 		1:
 			size = Vector3(0.75, 0.75, 0.75)
 			_crate(pr, p)
-		2:  # tumpukan kepala maskot gagal
+		2:  # kepala maskot cadangan, dilempar ke pojok
 			size.y = 0.5
-			for i in 3:
-				var q := p + Vector3((i - 1) * 0.2, 0.17 + (0.24 if i == 1 else 0.0), 0.0)
-				pr.add("sph", q, Vector3.ONE * 0.36, Color(["8c6a1f", "7a3b3b", "58707a"][i]))
-				for s in [-1, 1]:
-					pr.add("sph", q + Vector3(-d.x, 0, -d.y) * 0.16 + Vector3(-d.y, 0, d.x) * s * 0.07 + Vector3(0, 0.04, 0), Vector3.ONE * 0.08, MascotFactory.DARK)
+			for i in 1 + _rng.randi() % 2:
+				var m: Dictionary = Game.monsters[_rng.randi() % Game.monsters.size()]
+				var mat := MascotFactory.toy_material(Color(m.warna[0]), Color(m.warna[1]), Color(m.warna[2]), Color.BLACK, 0.9, int(m.id))
+				var holder := Node3D.new()
+				holder.position = p + Vector3(-d.x, 0, -d.y) * 0.28 * i + Vector3(-d.y, 0, d.x) * (0.55 * i - 0.2) + Vector3(0, 0.23, 0)
+				holder.rotation = Vector3(_rng.randf_range(-1.2, 0.5), _rng.randf() * TAU, _rng.randf_range(-0.9, 0.9))
+				holder.scale = Vector3.ONE * 1.25
+				for k in ["head_", "jaw_"]:
+					if MascotFactory.part(k + m.head):
+						holder.add_child(MascotFactory.piece(k + m.head, mat))
+				_level.add_child(holder)
 		3:
 			size = Vector3(0.5, 1.7, 0.5)
 			pr.add("box", p + Vector3(0, 0.85, 0), size, Color(0.25, 0.33, 0.31))
@@ -690,6 +696,10 @@ func _open_lift() -> void:
 	start_alarm(8.0)
 
 
+func scaring() -> bool:
+	return _busy
+
+
 func start_alarm(t: float) -> void:
 	alarm = t
 	if _alarm_snd == null:
@@ -738,19 +748,20 @@ func catch_player(m: ModularMascot3D) -> void:
 	d.y = 0
 	d = d.normalized() if d.length() > 0.05 else player.aim()
 	m._ceil = false
-	m.stun = 3.0
+	m.lunging = true
 	m.rotation = Vector3(0, atan2(d.x, d.z), 0)
 	var s := clampf(m.size, 1.7, 2.6)
 	m.parts.root.scale = Vector3.ONE * s
-	m.position = player.position + d * (0.32 * s + 0.12)
-	m.position.y = 1.6 - s * 0.83
-	player.face_point(m.position + Vector3(0, s * 0.83, 0))
+	m.position = player.position + d * (0.3 * s + 0.2)
+	m.position.y = 1.6 - s * m.parts.head_y
+	player.face_point(m.position + Vector3(0, s * m.parts.head_y, 0))
 	player.shake = 1.3
 	Game.record(int(m.data.id))
 	hud.flash()
 	await get_tree().create_timer(1.35, false).timeout
 	if gen != _gen:
 		return
+	m.lunging = false
 	m.parts.root.scale = Vector3.ONE * m.size
 	player.hp -= 1
 	player.shake = 0.0
